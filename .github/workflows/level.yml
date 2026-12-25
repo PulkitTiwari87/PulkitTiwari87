@@ -1,0 +1,25 @@
+name: Redraw contribution level
+
+on:
+  schedule:
+    - cron: "17 1 * * *" # daily
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: node scripts/level.mjs "$GITHUB_REPOSITORY_OWNER"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Commit if the level changed
+        run: |
+          git diff --quiet assets/level.svg && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Redraw contribution level" assets/level.svg
+          git push
